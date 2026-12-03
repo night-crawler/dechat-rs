@@ -15,6 +15,39 @@ This approach ensures that no key code repeats within a predefined time frame.
 
 ## Installation
 
+### Nix (x86_64 and aarch64 Linux)
+
+With Nix flakes enabled, run the CLI without installing it:
+
+```bash
+nix run github:night-crawler/dechat-rs -- --help
+```
+
+From a checkout, build the binary and list input devices, or enter the Rust development shell:
+
+```bash
+nix build
+sudo ./result/bin/dechat-rs list
+nix develop
+```
+
+### NixOS: run at boot
+
+Add `inputs.dechat-rs.url = "github:night-crawler/dechat-rs";` to your
+system flake. Include the following entry in your host's `nixosSystem.modules` list
+(with `inputs` in scope), example:
+
+```nix
+{
+  imports = [ inputs.dechat-rs.nixosModules.default ];
+  services.dechat-rs = {
+    enable = true;
+    deviceName = "Framework Laptop 16 Keyboard Module - ANSI Keyboard";
+    timeouts = [ "0:240:50" ];
+  };
+}
+```
+
 ## Latest Debian releases (GitHub releases)
 
 ```bash
@@ -45,7 +78,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 Install [cargo-arch](https://github.com/wdv4758h/cargo-arch)
 
-```bash 
+```bash
 cargo install cargo-arch
 ```
 
@@ -109,7 +142,7 @@ List all devices with names and supported keys:
 
 ```bash
 sudo dechat-rs list -Ppnik
-# or 
+# or
 sudo dechat-rs list -a
 ```
 
@@ -162,7 +195,7 @@ timeout.
 
 Periodically, the tool will display statistics about the number of throttled key presses:
 
-``` 
+```
 [2024-01-30T16:58:33Z INFO  dechat_rs::key_filter] Throttled: KEY_BACKSPACE:14x13, KEY_E:18x2, KEY_Y:21x2, KEY_O:24x2, KEY_ENTER:28x10, KEY_LEFTCTRL:29x135, KEY_LEFTSHIFT:42x73, KEY_N:49x2, KEY_LEFTALT:56x6, KEY_UP:103x44, KEY_LEFT:105x10, KEY_RIGHT:106x19, KEY_DOWN:108x223
 ```
 
@@ -212,7 +245,7 @@ Check if the service is running:
 sudo systemctl status dechat
 ```
 
-```bash 
+```bash
 journalctl -xefu dechat.service
 ```
 
